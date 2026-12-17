@@ -4,7 +4,7 @@
 
 1. Open the [Render Dashboard](https://dashboard.render.com/).
 2. Choose **New → Blueprint** and connect `Labique-sk/NovaMine`.
-3. Review the PostgreSQL database and web service in `render.yaml`, then apply.
+3. Review the web service in `render.yaml`, then apply.
 
 The blueprint generates an `APP_KEY` for a new service. Keep it stable after deployment because changing it invalidates sessions and encrypted data. Set `APP_URL` to your deployed URL and confirm `APP_DEBUG=false`.
 
@@ -18,7 +18,7 @@ People Data Labs is an optional, credit-based source. Set `PDL_ENABLED=true` and
 
 ## Runtime and data
 
-The blueprint creates PostgreSQL and links its connection variables to the web service. Deployment runs the Docker build, startup script, and database migrations. Startup applies migrations without dropping existing data; do not run `php artisan migrate:fresh` on a database with records to preserve.
+NovaMine uses the Neon PostgreSQL database configured in the Render `DB_URL` environment variable. Add the Neon connection URL as a secret in Render; do not put it in this file or commit it to Git. The free Neon plan is external to Render's free web service, avoiding Render's time-limited free Postgres instance. Deployment runs the Docker build, startup script, and database migrations. Startup applies migrations without dropping existing data; do not run `php artisan migrate:fresh` on a database with records to preserve.
 
 The supplied blueprint uses `QUEUE_CONNECTION=sync`, so mining jobs run during the web request. For longer searches or higher volume, configure a persistent queue backend and a separate worker.
 
@@ -27,7 +27,7 @@ Candidate discovery produces source-backed leads, not verified applicants. Revie
 ## Troubleshooting
 
 - If live web searches return no results, confirm `TAVILY_API_KEY` (or the optional Brave key) is set and redeploy to refresh cached configuration.
-- If the app cannot connect to PostgreSQL, confirm `novamine-db` is healthy and the `DB_*` variables are linked.
+- If the app cannot connect to PostgreSQL, confirm the Render `DB_URL` secret contains the Neon connection string and the Neon project is active.
 - If mining requests time out, move queue processing to a persistent backend and worker.
 
 Back up PostgreSQL before schema changes. Candidate exports can provide an additional copy, but store them securely.

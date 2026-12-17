@@ -1,0 +1,33 @@
+name: Initialize Neon database
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, mbstring, bcmath, gd, xml
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run database migrations
+        env:
+          APP_ENV: production
+          DB_CONNECTION: pgsql
+          DB_URL: ${{ secrets.NEON_DATABASE_URL }}
+          SESSION_DRIVER: file
+          CACHE_DRIVER: file
+        run: php artisan migrate --force

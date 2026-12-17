@@ -1,10 +1,3 @@
-databases:
-  - name: novamine-db
-    databaseName: novamine
-    user: novamine_user
-    plan: free
-    region: oregon
-
 services:
   # Laravel Web Service
   - type: web
@@ -26,26 +19,8 @@ services:
         value: https://novamine-web.onrender.com
       - key: DB_CONNECTION
         value: pgsql
-      - key: DB_HOST
-        fromDatabase:
-          name: novamine-db
-          property: host
-      - key: DB_PORT
-        fromDatabase:
-          name: novamine-db
-          property: port
-      - key: DB_DATABASE
-        fromDatabase:
-          name: novamine-db
-          property: database
-      - key: DB_USERNAME
-        fromDatabase:
-          name: novamine-db
-          property: user
-      - key: DB_PASSWORD
-        fromDatabase:
-          name: novamine-db
-          property: password
+      - key: DB_URL
+        sync: false
       - key: CACHE_DRIVER
         value: database
       - key: SESSION_DRIVER
